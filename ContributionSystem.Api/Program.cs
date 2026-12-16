@@ -1,23 +1,31 @@
+using ContributionSystem.Api.Data;
+using ContributionSystem.Api.Dtos;
+using ContributionSystem.Api.Middleware;
+using ContributionSystem.Api.Services;
+using ContributionSystem.Api.Validators;
+using FluentValidation;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlite(
+        builder.Configuration.GetConnectionString("Default") ?? "Data Source=contributions.db"));
+
+builder.Services.AddScoped<IValidator<RegisterMemberRequest>, RegisterMemberValidator>();
+builder.Services.AddScoped<IMemberService, MemberService>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+// Create the database and tables on startup (simple, no migrations needed for this project)
+using (var scope = app.Services.CreateScope())
 {
-    app.MapOpenApi();
+    scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreated();
 }
 
-app.UseHttpsRedirection();
-
-app.UseAuthorization();
-
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.MapControllers();
 
 app.Run();
