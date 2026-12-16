@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using ContributionSystem.Api.Data;
 using ContributionSystem.Api.Dtos;
+using ContributionSystem.Api.Jobs;
 using ContributionSystem.Api.Middleware;
 using ContributionSystem.Api.Services;
 using ContributionSystem.Api.Validators;
@@ -29,6 +30,10 @@ builder.Services.AddScoped<IDocumentService, DocumentService>();
 builder.Services.AddScoped<IContributionService, ContributionService>();
 builder.Services.AddScoped<BenefitCalculator>();
 builder.Services.AddScoped<IEligibilityService, EligibilityService>();
+builder.Services.AddScoped<IMonthlyJobRunner, MonthlyJobRunner>();
+
+// Background job (runs inside the API process)
+builder.Services.AddHostedService<MonthlyContributionJob>();
 
 var app = builder.Build();
 
