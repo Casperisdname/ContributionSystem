@@ -10,6 +10,7 @@ public interface IMemberService
 {
     Task<Member> RegisterAsync(RegisterMemberRequest request);
     Task<Member> GetByIdAsync(Guid id);
+    Task<Member> ExitAsync(Guid id, DateOnly endDate);
 }
 
 public class MemberService(AppDbContext db) : IMemberService
@@ -40,5 +41,21 @@ public class MemberService(AppDbContext db) : IMemberService
     {
         return await db.Members.FirstOrDefaultAsync(m => m.Id == id)
             ?? throw new NotFoundException($"Member {id} was not found.");
+    }
+
+    public async Task<Member> ExitAsync(Guid id, DateOnly endDate)
+    {
+        var member = await GetByIdAsync(id);
+
+        if (member.EmploymentStatus == EmploymentStatus.Exited)
+            throw new BusinessRuleException("Member has already exited.");
+
+        if (endDate < member.EmploymentStartDate)
+            throw new BusinessRuleException("End date cannot be before the employment start date.");
+
+        member.EmploymentStatus = EmploymentStatus.Exited;
+        member.EmploymentEndDate = endDate;
+        await db.SaveChangesAsync();
+        return member;
     }
 }

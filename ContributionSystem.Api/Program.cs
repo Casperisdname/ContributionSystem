@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using ContributionSystem.Api.Data;
 using ContributionSystem.Api.Dtos;
 using ContributionSystem.Api.Middleware;
@@ -8,14 +9,22 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    // Accept/return enums as readable strings ("Id", "EmploymentRecord") instead of numbers
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(
         builder.Configuration.GetConnectionString("Default") ?? "Data Source=contributions.db"));
 
+builder.Services.Configure<BenefitOptions>(builder.Configuration.GetSection(BenefitOptions.SectionName));
+
 builder.Services.AddScoped<IValidator<RegisterMemberRequest>, RegisterMemberValidator>();
 builder.Services.AddScoped<IMemberService, MemberService>();
+builder.Services.AddScoped<IDocumentService, DocumentService>();
+builder.Services.AddScoped<BenefitCalculator>();
+builder.Services.AddScoped<IEligibilityService, EligibilityService>();
 
 var app = builder.Build();
 

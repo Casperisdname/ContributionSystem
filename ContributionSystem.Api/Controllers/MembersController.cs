@@ -34,4 +34,11 @@ public class MembersController(
         var member = await memberService.GetByIdAsync(id);
         return Ok(MemberResponse.From(member));
     }
+
+    [HttpPatch("{id:guid}/exit")]
+    public async Task<IActionResult> Exit(Guid id, ExitMemberRequest request)
+    {
+        var member = await memberService.ExitAsync(id, request.EndDate);
+        return Ok(MemberResponse.From(member));
+    }
 }
