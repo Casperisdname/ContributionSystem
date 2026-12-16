@@ -18,11 +18,15 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(
         builder.Configuration.GetConnectionString("Default") ?? "Data Source=contributions.db"));
 
+// Business rules live in appsettings.json so they can change without touching code
 builder.Services.Configure<BenefitOptions>(builder.Configuration.GetSection(BenefitOptions.SectionName));
+builder.Services.Configure<ContributionOptions>(builder.Configuration.GetSection(ContributionOptions.SectionName));
 
 builder.Services.AddScoped<IValidator<RegisterMemberRequest>, RegisterMemberValidator>();
+builder.Services.AddScoped<IValidator<AddVoluntaryContributionRequest>, VoluntaryContributionValidator>();
 builder.Services.AddScoped<IMemberService, MemberService>();
 builder.Services.AddScoped<IDocumentService, DocumentService>();
+builder.Services.AddScoped<IContributionService, ContributionService>();
 builder.Services.AddScoped<BenefitCalculator>();
 builder.Services.AddScoped<IEligibilityService, EligibilityService>();
 
