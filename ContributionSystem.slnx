@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ContributionSystem.Api/ContributionSystem.Api.csproj" />
+  <Project Path="ContributionSystem.Tests/ContributionSystem.Tests.csproj" />
+</Solution>
