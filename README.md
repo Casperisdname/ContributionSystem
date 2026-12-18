@@ -30,7 +30,7 @@ A backend API for managing pension-style member contributions and benefit eligib
 Requirements: [.NET SDK](https://dotnet.microsoft.com/download) (developed on .NET 11; no version-specific features are used).
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/Casperisdname/ContributionSystem.git
 cd ContributionSystem
 
 # run the tests
